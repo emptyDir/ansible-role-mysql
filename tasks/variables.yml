@@ -8,6 +8,28 @@
         - "vars/{{ ansible_facts.os_family }}.yml"
       skip: true
 
+- name: Define packages for FreeBSD
+  when:
+    - ansible_facts.os_family == 'FreeBSD'
+    - mysql_packages not defined
+  block:
+    - name: Define mysql_version.
+      ansible.builtin.set_fact:
+        mysql_version: "{{ __mysql_version }}"
+      when: mysql_version is not defined
+
+    - name: Render the version substring for mthe maraidb package names
+      ansible.builtin.set_fact:
+        __mysql_pkg_name_version: "{{ mysql_version | split('.') | slice(2) | first | join('') }}"
+
+    - name: Define mysql_packages.
+      ansible.builtin.set_fact:
+        mysql_packages: "{{ __mysql_version_pkgs + __mysql_packages }}"
+      vars:
+        __mysql_version_pkgs:
+          - "mariadb{{ __mysql_pkg_name_version }}-client-{{ __mysql-version }}"
+          - "mariadb{{ __mysql_pkg_name_version }}-server-{{ __mysql-version }}"
+
 - name: Define mysql_packages.
   ansible.builtin.set_fact:
     mysql_packages: "{{ __mysql_packages | list }}"

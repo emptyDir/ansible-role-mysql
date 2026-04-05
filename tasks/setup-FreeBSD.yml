@@ -1,0 +1,6 @@
+---
+- name: Ensure MySQL packages are installed.
+  community.general.pkgng:
+    name: "{{ mysql_packages }}"
+    state: present
+  register: bsd_mysql_install_packages

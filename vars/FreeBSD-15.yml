@@ -1,0 +1,24 @@
+---
+__mysql_daemon: mariadb
+
+# Defaulting to the most recent versiona vailable as of writing (04/2026)
+__mysql_version: 11.8.5
+
+# FreeBSD has several packages with the major+minor version in the name
+# (e.g. mariadb118-server-11.8.5 or mariadb1011-client-10.11.15). We can
+# dynamically assemble this based on the version.
+__mysql_version_name_suffix: "{{ __mysql_version | split('.') | slice(2) | first | join('') }}"
+__mysql_packages:
+  - mariadb-connector-c
+  - py311-pymysql
+  - perl-DBD-MySQL
+__mysql_slow_query_log_file: /var/db/mysql/log/slow.log
+__mysql_log_error: /var/log/mysql/mysqld.err
+__mysql_syslog_tag: mariadb
+__mysql_pid_file: /var/run/mysql/mysqld.pid
+__mysql_config_file: /usr/local/etc/mysql/my.cnf
+__mysql_config_include_dir: /usr/local/etc/mysql/conf.d
+__mysql_socket: /var/run/mysql/mysql.sock
+# The entries controlled by this value should not be used with MariaDB >= 10.2.2
+# See https://github.com/frappe/bench/issues/681#issuecomment-398984706
+__mysql_supports_innodb_large_prefix: false
